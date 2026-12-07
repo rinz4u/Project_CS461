@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f2f1e9">
+  <title>Customer Risk Assessment | Demo Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, "Segoe UI", Tahoma, sans-serif;
+      color: #172a31;
+      background: #f2f1e9;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --lime: #c4ff3d;
+      --ink: #12282c;
+      --muted: #748184;
+      --line: #dce1dc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      background: #f2f1e9;
+    }
+
+    .dashboard {
+      display: flex;
+      width: 100%;
+      min-height: 100vh;
+      flex-direction: column;
+      margin: 0 auto;
+      padding: 30px clamp(18px, 3.2vw, 56px) 0;
+      background: #f2f1e9;
+    }
+
+    .dashboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      color: #172e35;
+      font-size: clamp(22px, 3vw, 30px);
+      letter-spacing: -.045em;
+    }
+
+    .sample-button {
+      border: 1px solid #c9cec6;
+      border-radius: 7px;
+      padding: 10px 15px;
+      color: #263b3e;
+      background: transparent;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: background .2s, border-color .2s;
+    }
+
+    .sample-button:hover { background: #e8ebdf; border-color: #9da69c; }
+
+    .content {
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      min-height: 570px;
+      flex: 1;
+      border: 1px solid #e1e3dc;
+      background: #fbfaf5;
+    }
+
+    .profile, .intelligence { padding: 28px 30px; }
+
+    .profile { display: flex; flex-direction: column; }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .step {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: #123036;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .section-heading h2 {
+      margin: 0 0 3px;
+      font-size: 16px;
+      letter-spacing: -.02em;
+    }
+
+    .section-heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .field { margin: 0 0 17px; }
+    .field-label, legend {
+      display: block;
+      margin-bottom: 8px;
+      color: #536368;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .range-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 5px;
+      color: #68787a;
+      font-size: 10px;
+    }
+
+    input[type="range"] {
+      display: block;
+      width: 100%;
+      height: 5px;
+      margin: 8px 0 3px;
+      accent-color: #17383a;
+      cursor: pointer;
+    }
+
+    .two-column {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #d5dad4;
+      border-radius: 5px;
+      padding: 0 11px;
+      color: #263b40;
+      background: #fffefa;
+      font: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: #718b68;
+      box-shadow: 0 0 0 3px #c4ff3d36;
+    }
+
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      border: 0;
+      border-top: 1px solid #e1e4dc;
+      padding: 13px 0 0;
+    }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin: 0 0 14px;
+    }
+
+    .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #536368;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .check input { margin: 0; accent-color: #153739; }
+
+    .simulate {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 43px;
+      margin-top: auto;
+      border: 0;
+      border-radius: 5px;
+      padding: 0 15px;
+      color: #172b23;
+      background: var(--lime);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: filter .2s, transform .2s;
+    }
+
+    .simulate:hover { filter: brightness(.96); transform: translateY(-1px); }
+    .simulate:disabled { opacity: .65; cursor: wait; transform: none; }
+    .simulate:focus-visible, .sample-button:focus-visible { outline: 3px solid #658450; outline-offset: 3px; }
+    .arrow { font-size: 18px; line-height: 1; }
+
+    .intelligence {
+      color: #f5f8f5;
+      background: linear-gradient(145deg, #082a2a, #103b37);
+    }
+
+    .intelligence-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .intelligence-header .section-heading { margin-bottom: 0; }
+    .intelligence .section-heading h2 { color: #fff; }
+    .intelligence .section-heading p { color: #a7bdb7; }
+    .intelligence .step { color: #193027; background: var(--lime); }
+
+    .mode-pill {
+      border: 1px solid #ffffff22;
+      border-radius: 99px;
+      padding: 4px 9px;
+      color: #a7bdb7;
+      background: #ffffff14;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mode-pill.live {
+      border-color: #c4ff3d66;
+      color: var(--lime);
+      background: #c4ff3d24;
+    }
+
+    .score-panel {
+      display: flex;
+      align-items: center;
+      gap: clamp(18px, 4vw, 34px);
+      padding: 2px 0 22px;
+      border-bottom: 1px solid #ffffff1b;
+    }
+
+    .score-ring {
+      display: grid;
+      width: 146px;
+      height: 146px;
+      flex: 0 0 146px;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--lime) var(--score-angle, 338deg), #31534c 0);
+      transform: rotate(-35deg);
+    }
+
+    .score-core {
+      display: flex;
+      width: 124px;
+      height: 124px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #10332f;
+      transform: rotate(35deg);
+    }
+
+    .score-value { font-size: 46px; line-height: 1; font-weight: 750; letter-spacing: -.06em; }
+    .score-out-of { margin-top: 3px; color: #9bb5ae; font-size: 11px; }
+    .risk-summary { min-width: 0; }
+
+    .risk-badge {
+      display: inline-block;
+      margin-bottom: 10px;
+      border-radius: 20px;
+      padding: 5px 10px;
+      color: #fff;
+      background: #f46d4f;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    .risk-badge.medium { color: #172c28; background: #f3c94f; }
+    .risk-badge.low { color: #143128; background: #a9ed88; }
+
+    .risk-summary h3 {
+      margin: 0 0 7px;
+      font-size: clamp(15px, 2vw, 19px);
+      line-height: 1.4;
+    }
+
+    .risk-summary p {
+      margin: 0;
+      color: #adc1bb;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .signals { padding-top: 20px; }
+    .signals-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 15px;
+    }
+
+    .signals-heading h3 { margin: 0; font-size: 12px; }
+    .signals-heading span { color: #8ea8a1; font-size: 9px; }
+    .signal {
+      display: grid;
+      grid-template-columns: minmax(110px, 1fr) 1fr 40px;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+      color: #d8e3df;
+      font-size: 10px;
+    }
+
+    .signal-track { height: 4px; background: #3a5b53; }
+    .signal-fill { display: block; height: 100%; background: var(--lime); transition: width .3s ease; }
+    .signal-level { color: #d4dfda; text-align: right; font-size: 9px; }
+
+    .recommendation {
+      margin-top: 22px;
+      border: 1px solid #75968a50;
+      border-radius: 4px;
+      padding: 15px 16px;
+      background: #ffffff0b;
+    }
+
+    .recommendation h3 {
+      margin: 0 0 8px;
+      color: #9ce8bf;
+      font-size: 10px;
+      letter-spacing: .08em;
+    }
+
+    .recommendation p {
+      margin: 0;
+      color: #b7c9c3;
+      font-size: 10px;
+      line-height: 1.75;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 1;
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #f5f8f5;
+      background: #183c36;
+      box-shadow: 0 8px 24px #0003;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity .2s, transform .2s;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 760px) {
+      .dashboard { padding: 22px 14px 0; }
+      .content { grid-template-columns: 1fr; min-height: 0; }
+      .profile, .intelligence { padding: 24px 22px; }
+      .profile { min-height: 520px; }
+      .intelligence { min-height: 540px; }
+    }
+
+    @media (max-width: 420px) {
+      .dashboard { padding: 18px 10px 0; }
+      .dashboard-header { align-items: flex-start; }
+      .sample-button { padding: 8px; font-size: 10px; }
+      .profile, .intelligence { padding: 20px 15px; }
+      .score-panel { gap: 15px; }
+      .intelligence-header { flex-direction: column; }
+      .mode-pill { margin-left: 42px; white-space: normal; }
+      .score-ring { width: 120px; height: 120px; flex-basis: 120px; }
+      .score-core { width: 102px; height: 102px; }
+      .score-value { font-size: 38px; }
+      .signal { grid-template-columns: minmax(100px, 1fr) .8fr 38px; gap: 7px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="dashboard">
+    <div class="dashboard-header">
+      <h1>Customer risk assessment</h1>
+      <button class="sample-button" id="sampleButton" type="button">Load high-risk sample</button>
+    </div>
+
+    <div class="content">
+      <form class="profile" id="riskForm">
+        <div class="section-heading">
+          <span class="step">01</span>
+          <div>
+            <h2>Customer profile</h2>
+            <p>กรอกข้อมูลลูกค้าเพื่อประเมินความเสี่ยง</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="range-meta">
+            <label for="tenure" class="field-label" style="margin:0">ระยะเวลาที่เป็นลูกค้า</label>
+            <output id="tenureOutput" for="tenure">8 เดือน</output>
+          </div>
+          <input id="tenure" name="tenure" type="range" min="1" max="72" value="8">
+        </div>
+
+        <div class="field two-column">
+          <label>
+            <span class="field-label">แพ็กเกจปัจจุบัน</span>
+            <select id="contract" name="contract">
+              <option value="12">One year</option>
+              <option value="24">Two year</option>
+              <option value="1">Month-to-month</option>
+            </select>
+          </label>
+          <label>
+            <span class="field-label">บริการอินเทอร์เน็ต</span>
+            <select id="internet" name="internet">
+              <option value="fiber">Fiber optic</option>
+              <option value="dsl">DSL</option>
+              <option value="none">No internet service</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="field two-column">
+          <label>
+            <span class="field-label">ค่าบริการรายเดือน (บาท/เดือน)</span>
+            <input id="monthly" name="monthly" type="number" min="0" max="10000" value="400" step="10" inputmode="decimal">
+          </label>
+          <label>
+            <span class="field-label">ค่าบริการสะสม (บาท)</span>
+            <input id="total" name="total" type="number" min="0" max="1000000" value="3200" step="10" inputmode="decimal">
+          </label>
+        </div>
+
+        <fieldset>
+          <legend>บริการช่วยเหลือ</legend>
+          <div class="check-row">
+            <label class="check"><input id="support" type="checkbox"> Tech support</label>
+            <label class="check"><input id="security" type="checkbox"> Online security</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>พฤติกรรมการชำระเงิน</legend>
+          <div class="check-row">
+            <label class="check"><input name="payment" type="radio" value="paperless" checked> Paperless billing</label>
+            <label class="check"><input name="payment" type="radio" value="automatic"> Automatic payment</label>
+          </div>
+        </fieldset>
+
+        <button class="simulate" id="submitButton" type="submit">
+          <span>Predict churn risk</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </button>
+      </form>
+
+      <section class="intelligence" aria-labelledby="intelligenceTitle" aria-live="polite">
+        <div class="intelligence-header">
+          <div class="section-heading">
+            <span class="step">02</span>
+            <div>
+              <h2 id="intelligenceTitle">Risk intelligence</h2>
+              <p>ผลวิเคราะห์ความเสี่ยงและคำแนะนำ</p>
+            </div>
+          </div>
+          <span class="mode-pill" id="modePill" role="status">Connecting to API...</span>
+        </div>
+
+        <div class="score-panel">
+          <div class="score-ring" id="scoreRing" role="img" aria-label="Risk score is being calculated">
+            <div class="score-core">
+              <span class="score-value" id="scoreValue">--</span>
+              <span class="score-out-of">/ 100</span>
+            </div>
+          </div>
+          <div class="risk-summary">
+            <span class="risk-badge" id="riskBadge">CALCULATING</span>
+            <h3 id="riskHeadline">กำลังประเมินความเสี่ยง...</h3>
+            <p id="riskDescription">ระบบกำลังวิเคราะห์ข้อมูลโปรไฟล์ลูกค้า</p>
+          </div>
+        </div>
+
+        <div class="signals">
+          <div class="signals-heading">
+            <h3>Key risk signals</h3>
+            <span id="signalSubtitle">Feature explanation</span>
+          </div>
+          <div class="signal" data-signal="tenure">
+            <span class="signal-label">Short-to-mid tenure</span>
+            <span class="signal-track"><span class="signal-fill" style="width:60%"></span></span>
+            <span class="signal-level">Medium</span>
+          </div>
+          <div class="signal" data-signal="contract">
+            <span class="signal-label">Month-to-month contract</span>
+            <span class="signal-track"><span class="signal-fill" style="width:75%"></span></span>
+            <span class="signal-level">High</span>
+          </div>
+          <div class="signal" data-signal="internet">
+            <span class="signal-label">Fiber optic service</span>
+            <span class="signal-track"><span class="signal-fill" style="width:58%"></span></span>
+            <span class="signal-level">Medium</span>
+          </div>
+          <div class="signal" data-signal="monthly">
+            <span class="signal-label">Higher monthly charge</span>
+            <span class="signal-track"><span class="signal-fill" style="width:55%"></span></span>
+            <span class="signal-level">Medium</span>
+          </div>
+          <div class="signal" data-signal="total">
+            <span class="signal-label">Accumulated-charge variance</span>
+            <span class="signal-track"><span class="signal-fill" style="width:0%"></span></span>
+            <span class="signal-level">Low</span>
+          </div>
+        </div>
+
+        <div class="recommendation">
+          <h3>RECOMMENDED NEXT STEP</h3>
+          <p id="recommendationText">ตรวจสอบประวัติการใช้งานและติดต่อเสนอแพ็กเกจที่เหมาะสม พร้อมให้คำแนะนำด้านบริการเพิ่มเติม</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status">อัปเดตผลการประเมินแล้ว</div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/predict";
+    const form = document.getElementById("riskForm");
+    const submitButton = document.getElementById("submitButton");
+    const tenure = document.getElementById("tenure");
+    const tenureOutput = document.getElementById("tenureOutput");
+    const monthlyInput = document.getElementById("monthly");
+    const totalInput = document.getElementById("total");
+    const modePill = document.getElementById("modePill");
+    const signalSubtitle = document.getElementById("signalSubtitle");
+    const scoreRing = document.getElementById("scoreRing");
+    const scoreValue = document.getElementById("scoreValue");
+    const riskBadge = document.getElementById("riskBadge");
+    const riskHeadline = document.getElementById("riskHeadline");
+    const riskDescription = document.getElementById("riskDescription");
+    const recommendationText = document.getElementById("recommendationText");
+    const toast = document.getElementById("toast");
+    let toastTimer;
+    let activeController;
+    let assessmentId = 0;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(function () { toast.classList.remove("show"); }, 2600);
+    }
+
+    function setSignal(name, label, value, level) {
+      const signal = document.querySelector('[data-signal="' + name + '"]');
+      if (!signal) return;
+      signal.querySelector(".signal-label").textContent = label;
+      signal.querySelector(".signal-fill").style.width = Math.max(0, Math.min(100, value)) + "%";
+      signal.querySelector(".signal-level").textContent = level;
+    }
+
+    function getFormData() {
+      return {
+        tenure: Number(tenure.value),
+        contract: Number(document.getElementById("contract").value),
+        internet: document.getElementById("internet").value,
+        monthly: Math.max(0, Number(monthlyInput.value) || 0),
+        total: Math.max(0, Number(totalInput.value) || 0),
+        support: document.getElementById("support").checked,
+        security: document.getElementById("security").checked,
+        payment: document.querySelector('input[name="payment"]:checked').value
+      };
+    }
+
+    function getLocalSignals(data) {
+      const expectedTotal = data.tenure * data.monthly;
+      const totalVariance = expectedTotal > 0
+        ? Math.abs(data.total - expectedTotal) / expectedTotal
+        : data.total > 0 ? 1 : 0;
+      return {
+        tenure: {
+          label: data.tenure + " months tenure",
+          pct: Math.max(12, 88 - data.tenure),
+          level: data.tenure < 12 ? "High" : data.tenure < 24 ? "Medium" : "Low"
+        },
+        contract: {
+          label: data.contract === 1 ? "Month-to-month contract" : data.contract === 12 ? "One-year contract" : "Two-year contract",
+          pct: data.contract === 1 ? 82 : data.contract === 12 ? 52 : 22,
+          level: data.contract === 1 ? "High" : data.contract === 12 ? "Medium" : "Low"
+        },
+        internet: {
+          label: data.internet === "fiber" ? "Fiber optic service" : data.internet === "dsl" ? "DSL service" : "No internet service",
+          pct: data.internet === "fiber" ? 66 : data.internet === "dsl" ? 42 : 18,
+          level: data.internet === "fiber" ? "Medium" : "Low"
+        },
+        monthly: {
+          label: "Monthly charge: " + data.monthly.toLocaleString("th-TH") + " THB",
+          pct: Math.min(92, Math.round(data.monthly / 8)),
+          level: data.monthly >= 500 ? "High" : data.monthly >= 350 ? "Medium" : "Low"
+        },
+        total: {
+          label: "Accumulated-charge variance",
+          pct: Math.min(100, Math.round(totalVariance * 100)),
+          level: totalVariance >= 0.5 ? "High" : totalVariance >= 0.2 ? "Medium" : "Low"
+        }
+      };
+    }
+
+    function runLocalFallback(data) {
+      const expectedTotal = data.tenure * data.monthly;
+      const totalVariance = expectedTotal > 0
+        ? Math.abs(data.total - expectedTotal) / expectedTotal
+        : data.total > 0 ? 1 : 0;
+      const totalAdjustment = Math.min(10, Math.round(totalVariance * 20));
+
+      let score = 48;
+      score += data.tenure < 12 ? 22 : data.tenure < 24 ? 12 : data.tenure < 48 ? 5 : 0;
+      score += data.contract === 1 ? 24 : data.contract === 12 ? 8 : 0;
+      score += data.internet === "fiber" ? 9 : data.internet === "dsl" ? 4 : 0;
+      score += data.monthly >= 500 ? 12 : data.monthly >= 350 ? 7 : 2;
+      score += totalAdjustment;
+      score -= data.support ? 7 : 0;
+      score -= data.security ? 5 : 0;
+      score -= data.payment === "automatic" ? 8 : 0;
+      score = Math.max(8, Math.min(98, Math.round(score)));
+
+      return {
+        source: "fallback",
+        risk_score: score,
+        signals: getLocalSignals(data)
+      };
+    }
+
+    function isValidSignal(signal) {
+      return signal &&
+        typeof signal.label === "string" &&
+        signal.label.length <= 100 &&
+        Number.isFinite(signal.pct) &&
+        signal.pct >= 0 &&
+        signal.pct <= 100 &&
+        ["Low", "Medium", "High"].includes(signal.level);
+    }
+
+    function validateApiResult(result, data) {
+      if (!result || typeof result !== "object" ||
+          !Number.isFinite(result.risk_score) ||
+          result.risk_score < 0 || result.risk_score > 100) {
+        throw new Error("API response must include risk_score between 0 and 100.");
+      }
+
+      const localSignals = getLocalSignals(data);
+      const apiSignals = result.signals && typeof result.signals === "object" ? result.signals : {};
+      return {
+        source: "api",
+        model_type: typeof result.model_type === "string" ? result.model_type : "",
+        risk_score: Math.round(result.risk_score),
+        signals: {
+          tenure: isValidSignal(apiSignals.tenure) ? apiSignals.tenure : localSignals.tenure,
+          contract: isValidSignal(apiSignals.contract) ? apiSignals.contract : localSignals.contract,
+          internet: isValidSignal(apiSignals.internet) ? apiSignals.internet : localSignals.internet,
+          monthly: isValidSignal(apiSignals.monthly) ? apiSignals.monthly : isValidSignal(apiSignals.charges) ? apiSignals.charges : localSignals.monthly,
+          total: isValidSignal(apiSignals.total) ? apiSignals.total : localSignals.total
+        }
+      };
+    }
+
+    function renderResult(result) {
+      const score = result.risk_score;
+      const category = score >= 70 ? "high" : score >= 40 ? "medium" : "low";
+
+      if (result.source === "api") {
+        const isNeuralNetwork = /^(neural[_ -]?network|nn)$/i.test(result.model_type.trim());
+        modePill.textContent = isNeuralNetwork ? "Live Neural Net API" : "Live API · model type unverified";
+        modePill.classList.add("live");
+        signalSubtitle.textContent = "Model score + heuristic signals";
+      } else {
+        modePill.textContent = "Local Demo Mode";
+        modePill.classList.remove("live");
+        signalSubtitle.textContent = "Simulated rule-based signals";
+      }
+
+      scoreValue.textContent = score;
+      scoreRing.style.setProperty("--score-angle", (score * 3.6) + "deg");
+      scoreRing.setAttribute("aria-label", "Risk score " + score + " out of 100");
+      riskBadge.className = "risk-badge " + category;
+      riskBadge.textContent = category.toUpperCase() + " RISK";
+
+      if (category === "high") {
+        riskHeadline.textContent = "ควรติดต่อลูกค้าภายใน 48 ชั่วโมง";
+        riskDescription.textContent = "ลูกค้ามีโอกาสยกเลิกบริการสูง ควรให้ทีม Retention ตรวจสอบและเสนอทางเลือกที่เหมาะสม";
+        recommendationText.textContent = "ตรวจสอบประวัติการใช้งานและติดต่อเสนอแพ็กเกจที่เหมาะสม พร้อมให้คำแนะนำด้านบริการเพิ่มเติม";
+      } else if (category === "medium") {
+        riskHeadline.textContent = "ติดตามความพึงพอใจของลูกค้า";
+        riskDescription.textContent = "พบปัจจัยเสี่ยงบางประการ ควรติดตามการใช้งานและดูแลประสบการณ์ลูกค้าอย่างต่อเนื่อง";
+        recommendationText.textContent = "แนะนำสิทธิประโยชน์หรือแพ็กเกจที่ตรงกับการใช้งาน และติดตามผลในรอบบริการถัดไป";
+      } else {
+        riskHeadline.textContent = "ลูกค้ามีแนวโน้มใช้งานต่อเนื่อง";
+        riskDescription.textContent = "สัญญาณความเสี่ยงอยู่ในระดับต่ำ รักษาคุณภาพบริการและดูแลความสัมพันธ์กับลูกค้าต่อไป";
+        recommendationText.textContent = "รักษามาตรฐานบริการ พร้อมนำเสนอสิทธิประโยชน์ที่ช่วยเพิ่มความพึงพอใจในระยะยาว";
+      }
+
+      Object.keys(result.signals).forEach(function (key) {
+        const signal = result.signals[key];
+        setSignal(key, signal.label, signal.pct, signal.level);
+      });
+    }
+
+    async function assessRisk(notify) {
+      const currentAssessmentId = ++assessmentId;
+      const data = getFormData();
+      if (activeController) activeController.abort();
+      activeController = new AbortController();
+      const controller = activeController;
+      const timeoutId = window.setTimeout(function () { controller.abort(); }, 2500);
+      submitButton.disabled = true;
+      modePill.textContent = "Connecting to API...";
+      modePill.classList.remove("live");
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+          signal: controller.signal
+        });
+        if (!response.ok) throw new Error("Risk API returned HTTP " + response.status + ".");
+        const result = validateApiResult(await response.json(), data);
+        if (currentAssessmentId !== assessmentId) return;
+        renderResult(result);
+        if (notify) showToast("ประเมินความเสี่ยงผ่าน API สำเร็จ");
+      } catch (error) {
+        if (currentAssessmentId !== assessmentId) return;
+        console.error("Risk API request failed; showing local demo result.", error);
+        renderResult(runLocalFallback(data));
+        if (notify) showToast("ใช้ผลจำลองในเครื่อง เนื่องจากเชื่อมต่อ API ไม่สำเร็จ");
+      } finally {
+        window.clearTimeout(timeoutId);
+        if (currentAssessmentId === assessmentId) {
+          activeController = null;
+          submitButton.disabled = false;
+        }
+      }
+    }
+
+    function syncTotalCharges() {
+      totalInput.value = String(Math.round(Number(tenure.value) * (Number(monthlyInput.value) || 0)));
+    }
+
+    tenure.addEventListener("input", function () {
+      tenureOutput.textContent = tenure.value + " เดือน";
+      syncTotalCharges();
+    });
+
+    monthlyInput.addEventListener("input", syncTotalCharges);
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      assessRisk(true);
+    });
+
+    document.getElementById("sampleButton").addEventListener("click", function () {
+      tenure.value = "2";
+      tenureOutput.textContent = "2 เดือน";
+      document.getElementById("contract").value = "1";
+      document.getElementById("internet").value = "fiber";
+      monthlyInput.value = "650";
+      totalInput.value = "1300";
+      document.getElementById("support").checked = false;
+      document.getElementById("security").checked = false;
+      document.querySelector('input[name="payment"][value="paperless"]').checked = true;
+      assessRisk(true);
+    });
+
+    function initializeAssessment() {
+      tenureOutput.textContent = tenure.value + " เดือน";
+      syncTotalCharges();
+      assessRisk(false);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initializeAssessment, { once: true });
+    } else {
+      initializeAssessment();
+    }
+  </script>
+</body>
+</html>
